@@ -13,14 +13,11 @@ void Route::SetName(string name){
 }
 
 Route::~Route(){
-  
   Airport *curr = m_head;
-  Airport *prev = m_head;
-
-  while(curr != nullptr){
-    prev = curr;
-    curr = curr->GetNext();
-    delete m_head;
+  while (curr != nullptr) {
+    Airport *next = curr->GetNext();
+    delete curr;
+    curr = next;
   }
 }
 
@@ -36,47 +33,31 @@ void Route::InsertEnd(string code, string name, string city, string country, dou
     m_tail->SetNext(toAdd);
     m_tail = toAdd;
   }
+  m_size++;
 }
 
 void Route::RemoveAirport(int airport){
-
-  //case where airport is position 1
-  if(airport == 0){
-    Airport *temp = m_head;
-    m_head = m_head->GetNext();
-    delete temp;
+  if (m_size <= 2 || airport < 0 || airport >= m_size) {
+    return;
   }
 
-  //case where airport is at end of the list 
-  else if(airport == (m_size-1)){
-    
-      Airport* curr = m_head;
-      Airport* prev = m_head;
-
-      while (curr != nullptr) {
-          prev = curr;
-          curr = prev->GetNext();
-      }
-
-      delete curr;
-      prev->SetNext(nullptr);
+  Airport *previous = nullptr;
+  Airport *current = m_head;
+  for (int i = 0; i < airport; i++) {
+    previous = current;
+    current = current->GetNext();
   }
-  //case where airport is in middle of list 
-  else {
 
-      Airport* curr;
-      Airport* prev;
-
-      for (int i = 0; i < airport; i++) {
-          prev = curr;
-          curr = prev->GetNext();
-      }
-
-      prev->SetNext(curr->GetNext());
-      delete curr;
-      return;
+  if (previous == nullptr) {
+    m_head = current->GetNext();
+  } else {
+    previous->SetNext(current->GetNext());
   }
-  
+  if (current == m_tail) {
+    m_tail = previous;
+  }
+  delete current;
+  m_size--;
 }
 
 
@@ -85,11 +66,14 @@ string Route::GetName(){
 }
 
 string Route::UpdateName(){
-  
+  if (m_head == nullptr || m_tail == nullptr) {
+    m_name = "";
+    return m_name;
+  }
   string start = m_head->GetName();
   string end = m_tail->GetName();
- 
-  return start + " to " + end;
+  m_name = start + " to " + end;
+  return m_name;
 }
 
 int Route::GetSize(){
@@ -111,6 +95,7 @@ void Route::ReverseRoute(){
     curr = next;
   }
 
+  m_tail = m_head;
   m_head = prev;
 }
 
@@ -128,7 +113,7 @@ void Route::DisplayRoute(){
   Airport *temp = m_head;
 
   for(int i =0; i < m_size; i++){
-    cout << temp << endl;;
+    cout << i + 1 << ". " << *temp << endl;
     temp = temp->GetNext();
   }
 }

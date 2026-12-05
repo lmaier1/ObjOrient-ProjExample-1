@@ -143,6 +143,7 @@ class Navigator {
     return double(EARTH_RADIUS) * c;
   }
 private:
+  int ChooseAirport();
   vector<Airport*> m_airports; //Vector of all airports
   vector<Route*> m_routes; //Vector of all routes
   string m_fileName; //File to read in
